@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Academy Note Catcher — From Tinkering to Infrastructure</title>
+<style>
+  :root{
+    --navy:#17264F; --gold:#BF9643; --cream:#F5F1E4; --rule:#C9BE9A;
+    --ink:#17264F; --muted:#5A6072; --page:#FFFFFF; --bg:#EEF0F4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Calibri,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.5; padding:28px 16px 80px;
+  }
+  .sheet{
+    max-width:860px; margin:0 auto; background:var(--page);
+    padding:44px 52px 52px; border-radius:6px;
+    box-shadow:0 2px 18px rgba(23,38,79,.10);
+  }
+  /* masthead */
+  .mast{display:flex; align-items:center; gap:18px}
+  .mast img{width:62px;height:60px;flex:0 0 auto}
+  .kicker{
+    font-size:11px; font-weight:700; letter-spacing:.14em;
+    color:var(--gold); text-transform:uppercase; margin:0 0 2px;
+  }
+  .acad{
+    font-family:Cambria,Georgia,"Times New Roman",serif;
+    font-size:27px; font-weight:700; color:var(--navy); margin:0 0 2px; letter-spacing:.01em;
+  }
+  .sess{font-size:14px; color:var(--muted); margin:0}
+  .divider{border:0; border-top:2px solid var(--gold); margin:18px 0 26px}
+
+  h1{
+    font-family:Cambria,Georgia,"Times New Roman",serif;
+    font-size:31px; font-weight:700; color:var(--navy); margin:0 0 4px; line-height:1.2;
+  }
+  .sub{font-style:italic; color:var(--muted); margin:0 0 22px; font-size:16px}
+
+  .idrow{display:flex; gap:20px; flex-wrap:wrap; margin-bottom:22px}
+  .idrow label{flex:1 1 220px; font-size:13px; color:var(--muted); font-weight:600}
+  .idrow input{
+    display:block; width:100%; margin-top:5px; padding:9px 11px;
+    border:1px solid var(--rule); border-radius:4px; background:#fff;
+    font:inherit; font-size:15px; color:var(--ink);
+  }
+
+  .howto{background:var(--cream); border-radius:5px; padding:16px 20px; margin-bottom:30px}
+  .howto h2{
+    font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--gold);
+    text-transform:uppercase; margin:0 0 6px;
+  }
+  .howto p{margin:0; font-size:15px}
+
+  .q{margin-bottom:26px}
+  .q h3{
+    font-family:Cambria,Georgia,"Times New Roman",serif;
+    font-size:19px; font-weight:700; color:var(--navy); margin:0 0 9px; line-height:1.35;
+  }
+  .q h3 .n{color:var(--gold); margin-right:7px}
+  textarea{
+    width:100%; min-height:118px; resize:vertical; padding:13px 15px;
+    border:1px solid var(--rule); border-radius:4px; background:#fff;
+    font:inherit; font-size:15px; line-height:1.55; color:var(--ink);
+  }
+  textarea:focus,.idrow input:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold)}
+
+  .takeaways{display:flex; gap:14px; margin-top:34px; flex-wrap:wrap}
+  .tk{flex:1 1 200px; background:var(--navy); border-radius:5px; padding:14px 16px}
+  .tk span{
+    display:block; font-size:10px; font-weight:700; letter-spacing:.14em;
+    color:var(--gold); text-transform:uppercase; margin-bottom:4px;
+  }
+  .tk p{margin:0; color:#fff; font-size:14px; line-height:1.4}
+
+  /* action bar */
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; background:var(--navy);
+    padding:11px 16px; display:flex; gap:10px; justify-content:center;
+    align-items:center; flex-wrap:wrap; box-shadow:0 -2px 14px rgba(0,0,0,.18);
+  }
+  .bar button{
+    font:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    border-radius:4px; padding:9px 17px; border:1px solid var(--gold);
+  }
+  .primary{background:var(--gold); color:#12203f}
+  .ghost{background:transparent; color:#fff}
+  .bar button:hover{filter:brightness(1.08)}
+  .saved{color:#CBD3E4; font-size:12px; margin-left:6px; min-width:104px}
+
+  @media (max-width:640px){
+    body{padding:14px 8px 92px}
+    .sheet{padding:26px 20px 32px}
+    h1{font-size:25px}
+  }
+
+  @media print{
+    body{background:#fff; padding:0; font-size:12pt}
+    .sheet{box-shadow:none; border-radius:0; max-width:none; padding:0}
+    .bar{display:none}
+    textarea,.idrow input{
+      border:0; border-bottom:1px solid var(--rule); border-radius:0;
+      padding:2px 0; min-height:0;
+    }
+    textarea{height:auto; overflow:visible}
+    .q{page-break-inside:avoid}
+    .takeaways{margin-top:22px}
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="mast">
+    <img alt="AI Academy" src="data:image/png;base64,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">
+    <div>
+      <p class="kicker">Artificial Intelligence &nbsp;•&nbsp; Business Report Leadership Academy Series</p>
+      <p class="acad">AI ACADEMY</p>
+      <p class="sess">Session 2 &nbsp;·&nbsp; AI Applications Across the Enterprise</p>
+    </div>
+  </div>
+  <hr class="divider">
+
+  <h1>From Tinkering to Infrastructure</h1>
+  <p class="sub">Note Catcher · Your First Draft</p>
+
+  <div class="idrow">
+    <label>Name<input id="f_name" type="text" autocomplete="name"></label>
+    <label>Organization<input id="f_org" type="text" autocomplete="organization"></label>
+    <label>Date<input id="f_date" type="date"></label>
+  </div>
+
+  <div class="howto">
+    <h2>How to use this</h2>
+    <p>Fifteen minutes, on your own. Answer in whatever order is useful. This is a rough first
+       draft, not a finished plan. The goal is to leave with something real enough to act on.
+       Your work saves in this browser as you type — use the buttons below to keep a copy.</p>
+  </div>
+
+  <section class="q">
+    <h3><span class="n">1.</span>Who would you empower to experiment first, and how?</h3>
+    <textarea id="q1" placeholder="Name the person or team, and what permission and guardrails you'd give them."></textarea>
+  </section>
+
+  <section class="q">
+    <h3><span class="n">2.</span>What repeated problem would you point them at?</h3>
+    <textarea id="q2" placeholder="Something done the same way every time, that costs more than it should."></textarea>
+  </section>
+
+  <section class="q">
+    <h3><span class="n">3.</span>What is your source of truth, and does your team trust it? Is there more than one source?</h3>
+    <textarea id="q3" placeholder="Where people go to be certain — and whether they actually believe it."></textarea>
+  </section>
+
+  <section class="q">
+    <h3><span class="n">4.</span>What will you do in the next 30 to 90 days?</h3>
+    <textarea id="q4" placeholder="A handful of concrete steps, not a strategy document."></textarea>
+  </section>
+
+  <div class="takeaways">
+    <div class="tk"><span>Takeaway</span><p>You can't spec what you haven't lived</p></div>
+    <div class="tk"><span>Takeaway</span><p>Catalogue before you automate</p></div>
+    <div class="tk"><span>Takeaway</span><p>Harden the core, experiment on top</p></div>
+  </div>
+</main>
+
+<div class="bar">
+  <button class="primary" id="btnPrint">Print / Save as PDF</button>
+  <button class="ghost" id="btnWord">Download for Word</button>
+  <button class="ghost" id="btnClear">Clear</button>
+  <span class="saved" id="saved"></span>
+</div>
+
+<script>
+(function(){
+  var KEY = 'ai-academy-notecatcher-v1';
+  var ids = ['f_name','f_org','f_date','q1','q2','q3','q4'];
+  var el = {}; ids.forEach(function(i){ el[i] = document.getElementById(i); });
+  var savedNote = document.getElementById('saved');
+  var timer;
+
+  function store(){
+    var data = {};
+    ids.forEach(function(i){ data[i] = el[i].value; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){}
+    savedNote.textContent = 'Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  }
+  function restore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      ids.forEach(function(i){ if(data[i]) el[i].value = data[i]; });
+      grow();
+    } catch(e){}
+  }
+  function grow(){
+    ['q1','q2','q3','q4'].forEach(function(i){
+      var t = el[i];
+      t.style.height = 'auto';
+      t.style.height = Math.max(118, t.scrollHeight + 4) + 'px';
+    });
+  }
+
+  ids.forEach(function(i){
+    el[i].addEventListener('input', function(){
+      clearTimeout(timer); timer = setTimeout(store, 400);
+      if(i.charAt(0) === 'q') grow();
+    });
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function(){
+    grow(); window.print();
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function(){
+    if(!confirm('Clear everything you have written on this page?')) return;
+    ids.forEach(function(i){ el[i].value = ''; });
+    try { localStorage.removeItem(KEY); } catch(e){}
+    grow(); savedNote.textContent = 'Cleared';
+  });
+
+  document.getElementById('btnWord').addEventListener('click', function(){
+    var esc = function(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    var nl  = function(s){ return esc(s).replace(/\n/g,'<br>'); };
+    var qs = [
+      ['1. Who would you empower to experiment first, and how?', el.q1.value],
+      ['2. What repeated problem would you point them at?', el.q2.value],
+      ['3. What is your source of truth, and does your team trust it? Is there more than one source?', el.q3.value],
+      ['4. What will you do in the next 30 to 90 days?', el.q4.value]
+    ];
+    var body = qs.map(function(p){
+      return '<h3 style="font-family:Cambria,serif;color:#17264F;margin:18pt 0 4pt">' + esc(p[0]) + '</h3>' +
+             '<p style="margin:0 0 6pt">' + (nl(p[1]) || '&nbsp;') + '</p>';
+    }).join('');
+    var html =
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+      'xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>AI Academy Note Catcher</title></head>' +
+      '<body style="font-family:Calibri,sans-serif;font-size:11pt;color:#17264F">' +
+      '<p style="font-size:8pt;letter-spacing:1.4pt;color:#BF9643;font-weight:bold;margin:0">' +
+      'ARTIFICIAL INTELLIGENCE &bull; BUSINESS REPORT LEADERSHIP ACADEMY SERIES</p>' +
+      '<h1 style="font-family:Cambria,serif;font-size:20pt;color:#17264F;margin:2pt 0 0">AI ACADEMY</h1>' +
+      '<p style="color:#5A6072;margin:0 0 14pt">Session 2 &middot; AI Applications Across the Enterprise</p>' +
+      '<h2 style="font-family:Cambria,serif;font-size:16pt;color:#17264F;margin:0 0 2pt">From Tinkering to Infrastructure</h2>' +
+      '<p style="font-style:italic;color:#5A6072;margin:0 0 12pt">Note Catcher &middot; Your First Draft</p>' +
+      '<p style="margin:0 0 14pt"><b>Name:</b> ' + esc(el.f_name.value) +
+      ' &nbsp;&nbsp; <b>Organization:</b> ' + esc(el.f_org.value) +
+      ' &nbsp;&nbsp; <b>Date:</b> ' + esc(el.f_date.value) + '</p>' +
+      body +
+      '<p style="margin-top:22pt;color:#5A6072;font-size:10pt">' +
+      "You can't spec what you haven't lived &nbsp;·&nbsp; Catalogue before you automate " +
+      '&nbsp;·&nbsp; Harden the core, experiment on top</p>' +
+      '</body></html>';
+    var blob = new Blob(['﻿', html], {type:'application/msword'});
+    var a = document.createElement('a');
+    var who = (el.f_name.value || 'AI Academy').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-');
+    a.href = URL.createObjectURL(blob);
+    a.download = who + '-Note-Catcher.doc';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+
+  if(!el.f_date.value) el.f_date.value = new Date().toISOString().slice(0,10);
+  restore();
+  window.addEventListener('beforeunload', store);
+})();
+</script>
+</body>
+</html>
